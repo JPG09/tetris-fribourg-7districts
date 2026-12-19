@@ -429,3 +429,5 @@ document.getElementById('jpgSecretLogo')?.addEventListener('click', () => {
 });
 
 startNew();
+
+window.addEventListener('pageshow', e => { if (e.persisted) startNew(); });
