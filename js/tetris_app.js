@@ -340,7 +340,14 @@ document.getElementById('payLinkBtn').href = VIPManager.getPaymentUrl();
 if (hasVIP) { vipBadge.innerHTML = `🏅 ${VIPManager.getOrCreateTicket()}`; vipBadge.style.background = 'rgba(245,158,11,0.2)'; }
 vipBadge.addEventListener('click', () => VIPManager.isVIP() ? alert('🏅 PASS MÉCÈNE ACTIF\nMerci pour ton soutien à AEMO & SEP Fribourg (Les Maillons) !') : document.getElementById('vipModal').style.display = 'flex');
 document.getElementById('closeVipBtn').addEventListener('click', () => document.getElementById('vipModal').style.display = 'none');
-document.getElementById('simVipBtn').addEventListener('click', () => window.location.href = window.location.pathname + '?vip=1');
+document.getElementById('simVipBtn').addEventListener('click', () => {
+  const val = (document.getElementById('vipCodeInput')?.value || '').trim().toUpperCase();
+  if (val === 'DEFI27') {
+    window.location.href = window.location.pathname + '?vip=1';
+  } else {
+    alert('❌ Code Mécène invalide.\nEffectue ton don de 5 CHF via TWINT (AEMO) puis demande ton code secret pour débloquer le Pass Mécène !');
+  }
+});
 document.getElementById('rulesBtn').addEventListener('click', () => document.getElementById('rulesModal').style.display = 'flex');
 document.getElementById('closeRulesBtn').addEventListener('click', () => document.getElementById('rulesModal').style.display = 'none');
 
