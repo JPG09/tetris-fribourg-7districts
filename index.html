@@ -53,21 +53,27 @@
       <canvas id="tetrisCanvas" width="240" height="432" style="border:2px solid #38bdf8;border-radius:12px;box-shadow:0 0 20px rgba(56,189,248,0.2);touch-action:none"></canvas>
     </div>
 
-    <div style="display:flex;align-items:center;justify-content:space-between;background:linear-gradient(180deg,#1e293b,#0f172a);border:2px solid #334155;border-radius:26px;padding:10px 14px;margin-bottom:12px;box-shadow:inset 0 2px 6px rgba(255,255,255,0.08),0 6px 14px rgba(0,0,0,0.45);gap:8px">
-      <div style="display:grid;grid-template-columns:repeat(3,44px);grid-template-rows:repeat(2,44px);gap:4px">
-        <div></div>
-        <div style="display:flex;align-items:center;justify-content:center;background:#090d16;border-radius:8px 8px 0 0;border:1px solid #334155;color:#475569;font-size:0.7rem">▲</div>
-        <div></div>
-        <button class="btn b2" id="tetLeftBtn" style="height:44px;width:44px;border-radius:10px 0 0 10px;padding:0">◀</button>
-        <button class="btn b3" id="tetDownBtn" style="height:44px;width:44px;border-radius:0 0 10px 10px;padding:0">▼</button>
-        <button class="btn b1" id="tetRightBtn" style="height:44px;width:44px;border-radius:0 10px 10px 0;padding:0">▶</button>
+    <!-- CONSOLE_PAD_START -->
+    <div style="display:flex;align-items:center;justify-content:space-between;background:linear-gradient(145deg,#1e293b,#090d16);border:2px solid #475569;border-radius:36px;padding:12px 16px;margin-bottom:12px;box-shadow:inset 0 2px 8px rgba(255,255,255,0.12),0 8px 18px rgba(0,0,0,0.6);gap:10px;user-select:none">
+      <!-- Croix directionnelle D-Pad unifiée -->
+      <div style="position:relative;width:126px;height:108px;flex-shrink:0">
+        <div style="position:absolute;top:0;left:42px;width:42px;height:36px;background:#1e293b;border:1px solid #475569;border-bottom:none;border-radius:10px 10px 0 0;display:flex;align-items:center;justify-content:center;color:#64748b;font-size:0.7rem">▲</div>
+        <button class="btn" id="tetLeftBtn" style="position:absolute;top:36px;left:0;width:42px;height:42px;background:linear-gradient(180deg,#334155,#1e293b);border:1px solid #64748b;border-right:none;border-radius:10px 0 0 10px;padding:0;font-size:1.1rem;box-shadow:0 3px 0 #090d16">◀</button>
+        <div style="position:absolute;top:36px;left:42px;width:42px;height:42px;background:#1e293b;display:flex;align-items:center;justify-content:center"><div style="width:16px;height:16px;border-radius:50%;background:#0f172a;border:1px solid #334155"></div></div>
+        <button class="btn" id="tetRightBtn" style="position:absolute;top:36px;left:84px;width:42px;height:42px;background:linear-gradient(180deg,#334155,#1e293b);border:1px solid #64748b;border-left:none;border-radius:0 10px 10px 0;padding:0;font-size:1.1rem;box-shadow:0 3px 0 #090d16">▶</button>
+        <button class="btn" id="tetDownBtn" style="position:absolute;top:78px;left:42px;width:42px;height:36px;background:linear-gradient(180deg,#334155,#1e293b);border:1px solid #64748b;border-top:none;border-radius:0 0 10px 10px;padding:0;font-size:1rem;box-shadow:0 3px 0 #090d16">▼</button>
       </div>
-      <div style="display:flex;flex-direction:column;gap:6px;align-items:center">
-        <button class="act" id="tetPauseBtn" style="padding:7px 12px;border-radius:99px;font-size:0.74rem;font-weight:800;border-color:#fbbf24;color:#fbbf24;background:#090d16">⏸ Pause</button>
-        <button class="btn" id="tetHoldBtn" style="height:36px;padding:0 12px;border-radius:99px;background:#7c3aed;font-size:0.8rem;font-weight:700">📦 Réserve</button>
+
+      <!-- Boutons centraux Pause & Réserve -->
+      <div style="display:flex;flex-direction:column;gap:8px;align-items:center">
+        <button class="act" id="tetPauseBtn" style="padding:7px 14px;border-radius:99px;font-size:0.75rem;font-weight:800;border:1.5px solid #fbbf24;color:#fbbf24;background:#090d16;box-shadow:0 3px 0 #000">⏸ Pause</button>
+        <button class="btn" id="tetHoldBtn" style="height:36px;padding:0 14px;border-radius:99px;background:linear-gradient(180deg,#8b5cf6,#6d28d9);border:1px solid #c4b5fd;font-size:0.78rem;font-weight:800;box-shadow:0 3px 0 #3b0764">📦 Réserve</button>
       </div>
-      <div style="display:flex;align-items:center;justify-content:center">
-        <button class="btn b4" id="tetRotBtn" style="height:66px;width:66px;border-radius:50%;font-size:1.45rem;box-shadow:0 4px 0 #991b1b,0 6px 12px rgba(0,0,0,0.5)">↻</button>
+
+      <!-- Gros bouton Arcade Rotation -->
+      <div style="display:flex;flex-direction:column;align-items:center;gap:4px;flex-shrink:0">
+        <button class="btn" id="tetRotBtn" style="height:74px;width:74px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#ef4444,#b91c1c);border:3px solid #fca5a5;font-size:1.7rem;color:#fff;box-shadow:0 5px 0 #7f1d1d,0 8px 16px rgba(239,68,68,0.4)">↻</button>
+        <span style="font-size:0.62rem;color:#94a3b8;font-weight:800;letter-spacing:1px">PIVOTER</span>
       </div>
     </div>
 

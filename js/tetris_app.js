@@ -1,14 +1,33 @@
-function computeBestMove() {
-  if (!piece) return null;
+function evalBoardState(sim, cleared) {
+  const heights = Array(COLS).fill(0);
+  let aggHeight = 0, holes = 0, bumpiness = 0, maxH = 0;
+  for (let c = 0; c < COLS; c++) {
+    let found = false;
+    for (let r = 0; r < ROWS; r++) {
+      if (sim[r][c] !== 0) {
+        if (!found) { heights[c] = ROWS - r; found = true; if (heights[c] > maxH) maxH = heights[c]; }
+      } else if (found) {
+        holes++;
+      }
+    }
+    aggHeight += heights[c];
+  }
+  for (let c = 0; c < COLS - 1; c++) bumpiness += Math.abs(heights[c] - heights[c + 1]);
+  const lineBonus = [0, 1.4, 3.8, 7.5, 16.0][cleared] || 20.0;
+  const dangerPenalty = maxH > 12 ? (maxH - 12) * 2.5 : 0;
+  return lineBonus - (aggHeight * 0.55) - (holes * 1.45) - (bumpiness * 0.24) - dangerPenalty;
+}
+
+function bestPlacementForPiece(bState, matInput) {
   let bestScore = -1e9, bestMove = null;
-  let mat = piece.matrix.map(r => [...r]);
+  let mat = matInput.map(r => [...r]);
   for (let rot = 0; rot < 4; rot++) {
     for (let x = -2; x < COLS + 2; x++) {
       const testP = { matrix: mat };
-      if (collide(board, testP, { x, y: 0 })) continue;
+      if (collide(bState, testP, { x, y: 0 })) continue;
       let y = 0;
-      while (!collide(board, testP, { x, y: y + 1 })) y++;
-      const sim = board.map(r => [...r]);
+      while (!collide(bState, testP, { x, y: y + 1 })) y++;
+      const sim = bState.map(r => [...r]);
       mat.forEach((row, dy) => row.forEach((v, dx) => {
         if (v && y + dy >= 0 && y + dy < ROWS && x + dx >= 0 && x + dx < COLS) sim[y + dy][x + dx] = v;
       }));
@@ -16,23 +35,30 @@ function computeBestMove() {
       for (let r = ROWS - 1; r >= 0; r--) {
         if (sim[r].every(v => v !== 0)) { fullLines++; sim.splice(r, 1); sim.unshift(Array(COLS).fill(0)); r++; }
       }
-      let aggHeight = 0, holes = 0, bumpiness = 0;
-      const heights = Array(COLS).fill(0);
-      for (let c = 0; c < COLS; c++) {
-        let blockFound = false;
-        for (let r = 0; r < ROWS; r++) {
-          if (sim[r][c] !== 0) { if (!blockFound) { heights[c] = ROWS - r; blockFound = true; } }
-          else if (blockFound) holes++;
-        }
-        aggHeight += heights[c];
-      }
-      for (let c = 0; c < COLS - 1; c++) bumpiness += Math.abs(heights[c] - heights[c + 1]);
-      const evalScore = (fullLines * 1.2) - (aggHeight * 0.51) - (holes * 0.75) - (bumpiness * 0.18);
-      if (evalScore > bestScore) { bestScore = evalScore; bestMove = { rot, x }; }
+      const sc = evalBoardState(sim, fullLines);
+      if (sc > bestScore) { bestScore = sc; bestMove = { rot, x, score: sc }; }
     }
-    mat = mat.map((_, i) => mat.map(r => r[i]).reverse());
+    mat = mat[0].map((_, i) => mat.map(r => r[i]).reverse());
   }
   return bestMove;
+}
+
+function computeBestMove() {
+  if (!piece) return null;
+  const currentBest = bestPlacementForPiece(board, piece.matrix);
+  if (!currentBest) return null;
+
+  // Vérifier si échanger avec la Réserve (Hold) donne un bien meilleur coup
+  if (canHold) {
+    const candidateMat = holdPiece ? holdPiece.matrix : (nextPiece ? nextPiece.matrix : null);
+    if (candidateMat) {
+      const holdBest = bestPlacementForPiece(board, candidateMat);
+      if (holdBest && holdBest.score > currentBest.score + 1.2) {
+        return { useHold: true };
+      }
+    }
+  }
+  return currentBest;
 }
 
 function toggleAIAutoPlay() {
@@ -43,14 +69,15 @@ function toggleAIAutoPlay() {
       if (over || paused || !piece) return;
       const best = computeBestMove();
       if (!best) return;
+      if (best.useHold) { holdSwap(); return; }
       for (let r = 0; r < best.rot; r++) rotate();
       pos.x = best.x;
-      if (collide(board, piece, pos)) pos.x = Math.max(0, Math.min(COLS - piece.matrix.length, best.x));
+      if (collide(board, piece, pos)) pos.x = Math.max(0, Math.min(COLS - piece.matrix[0].length, best.x));
       hardDrop();
-    }, 260);
-    alert('🤖 IA Démo activée : elle pose automatiquement les blocs pour faire des lignes !');
+    }, 310);
+    alert('🤖 IA Pro activée : elle utilise la Réserve 📦 et optimise les lignes !');
   } else {
-    alert('🤖 IA Démo arrêtée.');
+    alert('🤖 IA Pro arrêtée.');
   }
 }
 
@@ -369,20 +396,25 @@ function loop(time = 0) {
   requestAnimationFrame(loop);
 }
 
-function bindHold(id, fn, delay = 110) {
+function bindHold(id, fn, delay = 175, initialDelay = 230) {
   const el = document.getElementById(id);
   if (!el) return;
-  let t = null;
-  const stop = () => { clearInterval(t); t = null; };
-  const start = (e) => { e.preventDefault(); fn(); stop(); t = setInterval(fn, delay); };
+  let t = null, startTimeout = null;
+  const stop = () => { clearTimeout(startTimeout); clearInterval(t); t = null; startTimeout = null; };
+  const start = (e) => {
+    e.preventDefault();
+    fn();
+    stop();
+    startTimeout = setTimeout(() => { t = setInterval(fn, delay); }, initialDelay);
+  };
   el.addEventListener('pointerdown', start);
   el.addEventListener('pointerup', stop);
   el.addEventListener('pointerleave', stop);
   el.addEventListener('pointercancel', stop);
 }
-bindHold('tetLeftBtn', () => move(-1), 110);
-bindHold('tetRightBtn', () => move(1), 110);
-bindHold('tetDownBtn', () => drop(true), 65);
+bindHold('tetLeftBtn', () => move(-1), 175, 240);
+bindHold('tetRightBtn', () => move(1), 175, 240);
+bindHold('tetDownBtn', () => drop(true), 105, 160);
 document.getElementById('tetRotBtn').addEventListener('click', rotate);
 document.getElementById('tetHoldBtn').addEventListener('click', holdSwap);
 document.getElementById('holdBox').addEventListener('click', holdSwap);
