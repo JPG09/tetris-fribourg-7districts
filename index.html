@@ -53,12 +53,22 @@
       <canvas id="tetrisCanvas" width="240" height="432" style="border:2px solid #38bdf8;border-radius:12px;box-shadow:0 0 20px rgba(56,189,248,0.2);touch-action:none"></canvas>
     </div>
 
-    <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:12px">
-      <button class="btn b2" id="tetLeftBtn" style="height:52px">◀</button>
-      <button class="btn b4" id="tetRotBtn" style="height:52px">↻</button>
-      <button class="btn" id="tetHoldBtn" style="height:52px;background:#7c3aed;font-size:1.1rem">📦</button>
-      <button class="btn b3" id="tetDownBtn" style="height:52px">▼</button>
-      <button class="btn b1" id="tetRightBtn" style="height:52px">▶</button>
+    <div style="display:flex;align-items:center;justify-content:space-between;background:linear-gradient(180deg,#1e293b,#0f172a);border:2px solid #334155;border-radius:26px;padding:10px 14px;margin-bottom:12px;box-shadow:inset 0 2px 6px rgba(255,255,255,0.08),0 6px 14px rgba(0,0,0,0.45);gap:8px">
+      <div style="display:grid;grid-template-columns:repeat(3,44px);grid-template-rows:repeat(2,44px);gap:4px">
+        <div></div>
+        <div style="display:flex;align-items:center;justify-content:center;background:#090d16;border-radius:8px 8px 0 0;border:1px solid #334155;color:#475569;font-size:0.7rem">▲</div>
+        <div></div>
+        <button class="btn b2" id="tetLeftBtn" style="height:44px;width:44px;border-radius:10px 0 0 10px;padding:0">◀</button>
+        <button class="btn b3" id="tetDownBtn" style="height:44px;width:44px;border-radius:0 0 10px 10px;padding:0">▼</button>
+        <button class="btn b1" id="tetRightBtn" style="height:44px;width:44px;border-radius:0 10px 10px 0;padding:0">▶</button>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px;align-items:center">
+        <button class="act" id="tetPauseBtn" style="padding:7px 12px;border-radius:99px;font-size:0.74rem;font-weight:800;border-color:#fbbf24;color:#fbbf24;background:#090d16">⏸ Pause</button>
+        <button class="btn" id="tetHoldBtn" style="height:36px;padding:0 12px;border-radius:99px;background:#7c3aed;font-size:0.8rem;font-weight:700">📦 Réserve</button>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:center">
+        <button class="btn b4" id="tetRotBtn" style="height:66px;width:66px;border-radius:50%;font-size:1.45rem;box-shadow:0 4px 0 #991b1b,0 6px 12px rgba(0,0,0,0.5)">↻</button>
+      </div>
     </div>
 
     <div class="viral-bar">
@@ -77,15 +87,12 @@
     </div>
   </div>
   <div class="modal" id="vipModal">
-    <div class="modal-box" style="border-color:#f59e0b;max-height:90vh;overflow-y:auto">
+    <div class="modal-box" style="border-color:#f59e0b;max-height:92vh;overflow-y:auto">
       <h3 style="margin-top:0;color:#fbbf24">❤️ SOUTENIR LE DÉFI 180 KM</h3>
-      <p style="font-size:0.78rem;color:#cbd5e1;text-align:left;line-height:1.45;margin-bottom:8px">
-        Don libre (dès <b>5 CHF</b>) reversé <b>100 % aux associations</b> (partage 50/50 assuré par l'<b>AEMO</b> entre <b>AEMO</b> & <b>SEP Fribourg — Les Maillons</b>).<br>
-        <b>1.</b> Scanne le QR TWINT AEMO ci-dessous.<br>
-        <b>2.</b> Saisis ton <b>Code Mécène</b> pour débloquer les <b>blocs bonus ⚡</b> et le <b>Bonus ×1.5</b> :
-      </p>
-      <img src="./assets/twint_aemo.png" alt="QR Code TWINT AEMO" style="width:100%;max-width:320px;border-radius:10px;border:1px solid #475569;margin:4px auto;display:block;background:#000">
-      <div style="font-size:0.73rem;color:#94a3b8;background:#0f172a;padding:6px 8px;border-radius:8px;margin-top:6px;text-align:left">
+      <p style="font-size:0.78rem;color:#cbd5e1;text-align:left;line-height:1.42;margin-bottom:8px">Don libre (dès <b>5 CHF</b>) reversé <b>100 % aux associations</b> (partage 50/50 assuré par l'<b>AEMO</b> entre <b>AEMO</b> & <b>SEP Fribourg — Les Maillons</b>).<br><b>1.</b> Fais ton don via <b>TWINT</b>, <b>PayPal</b> ou <b>IBAN</b>.<br><b>2.</b> Saisis ton <b>Code Mécène</b> pour personnaliser ton pseudo et débloquer les bonus :</p>
+      <img src="./assets/twint_aemo.png" alt="QR Code TWINT AEMO" style="width:100%;max-width:300px;border-radius:10px;border:1px solid #475569;margin:4px auto;display:block;background:#000">
+      <a id="payLinkBtn" href="https://www.paypal.me/JPG0906/5CHF" target="_blank" class="act go" style="display:block;text-decoration:none;background:#0070ba;color:#fff;padding:10px;margin-top:8px;font-weight:800;border-radius:10px">🅿️ Payer 5 CHF avec PayPal</a>
+      <div style="font-size:0.72rem;color:#94a3b8;background:#0f172a;padding:6px 8px;border-radius:8px;margin-top:6px;text-align:left">
         🏦 <b>IBAN AEMO :</b> CH05 0900 0000 1776 7495 6<br>
         📝 <b>Communication :</b> Défi 7 Districts 180km
       </div>
@@ -93,10 +100,7 @@
         <input type="text" id="vipCodeInput" placeholder="Code Mécène..." maxlength="15" style="flex:1;padding:10px;border-radius:8px;border:1px solid #f59e0b;background:#090d16;color:#f8fafc;font-weight:700;text-align:center;text-transform:uppercase">
         <button class="act go" id="simVipBtn" style="background:#f59e0b;color:#090d16;padding:10px 14px;font-weight:800">🔑 Activer</button>
       </div>
-      <div style="display:flex;flex-direction:column;gap:6px;margin-top:8px">
-        <a id="payLinkBtn" href="https://aemo.ch" target="_blank" class="act" style="text-decoration:none;font-size:0.75rem;color:#38bdf8">🌐 Ouvrir la page officielle de don AEMO ↗</a>
-        <button class="act" id="closeVipBtn">Fermer</button>
-      </div>
+      <button class="act" id="closeVipBtn" style="width:100%;margin-top:8px">Fermer</button>
     </div>
   </div>
 

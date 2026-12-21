@@ -1,3 +1,59 @@
+function computeBestMove() {
+  if (!piece) return null;
+  let bestScore = -1e9, bestMove = null;
+  let mat = piece.matrix.map(r => [...r]);
+  for (let rot = 0; rot < 4; rot++) {
+    for (let x = -2; x < COLS + 2; x++) {
+      const testP = { matrix: mat };
+      if (collide(board, testP, { x, y: 0 })) continue;
+      let y = 0;
+      while (!collide(board, testP, { x, y: y + 1 })) y++;
+      const sim = board.map(r => [...r]);
+      mat.forEach((row, dy) => row.forEach((v, dx) => {
+        if (v && y + dy >= 0 && y + dy < ROWS && x + dx >= 0 && x + dx < COLS) sim[y + dy][x + dx] = v;
+      }));
+      let fullLines = 0;
+      for (let r = ROWS - 1; r >= 0; r--) {
+        if (sim[r].every(v => v !== 0)) { fullLines++; sim.splice(r, 1); sim.unshift(Array(COLS).fill(0)); r++; }
+      }
+      let aggHeight = 0, holes = 0, bumpiness = 0;
+      const heights = Array(COLS).fill(0);
+      for (let c = 0; c < COLS; c++) {
+        let blockFound = false;
+        for (let r = 0; r < ROWS; r++) {
+          if (sim[r][c] !== 0) { if (!blockFound) { heights[c] = ROWS - r; blockFound = true; } }
+          else if (blockFound) holes++;
+        }
+        aggHeight += heights[c];
+      }
+      for (let c = 0; c < COLS - 1; c++) bumpiness += Math.abs(heights[c] - heights[c + 1]);
+      const evalScore = (fullLines * 1.2) - (aggHeight * 0.51) - (holes * 0.75) - (bumpiness * 0.18);
+      if (evalScore > bestScore) { bestScore = evalScore; bestMove = { rot, x }; }
+    }
+    mat = mat.map((_, i) => mat.map(r => r[i]).reverse());
+  }
+  return bestMove;
+}
+
+function toggleAIAutoPlay() {
+  aiAutoPlay = !aiAutoPlay;
+  clearInterval(aiTimer);
+  if (aiAutoPlay) {
+    aiTimer = setInterval(() => {
+      if (over || paused || !piece) return;
+      const best = computeBestMove();
+      if (!best) return;
+      for (let r = 0; r < best.rot; r++) rotate();
+      pos.x = best.x;
+      if (collide(board, piece, pos)) pos.x = Math.max(0, Math.min(COLS - piece.matrix.length, best.x));
+      hardDrop();
+    }, 260);
+    alert('🤖 IA Démo activée : elle pose automatiquement les blocs pour faire des lignes !');
+  } else {
+    alert('🤖 IA Démo arrêtée.');
+  }
+}
+
 import { AudioFX } from './audio.js';
 import { VIPManager } from './vip.js';
 import { SponsorsManager } from './sponsors.js';
@@ -23,9 +79,9 @@ const nextCtx = nextCanvas.getContext('2d');
 const holdCanvas = document.getElementById('holdPieceCanvas');
 const holdCtx = holdCanvas.getContext('2d');
 
-let pseudo = localStorage.getItem('cm_pseudo') || 'Coureur';
+let pseudo = VIPManager.isVIP() ? (localStorage.getItem('cm_pseudo') || 'Mécène') : 'Coureur';
 let board, piece, nextPiece, holdPiece = null, canHold = true, pos;
-let score = 0, lines = 0, level = 1, combo = -1, over = false;
+let score = 0, lines = 0, level = 1, combo = -1, over = false, paused = false, aiAutoPlay = false, aiTimer = null;
 let dropCounter = 0, lockTimer = 0, lastTime = 0, startTime = Date.now(), elapsed = 0;
 let particles = [], floatTexts = [];
 
@@ -122,6 +178,14 @@ function draw() {
     ctx.fillText(ft.txt, canvas.width / 2, ft.y);
   });
   ctx.globalAlpha = 1;
+  if (paused && !over) {
+    ctx.fillStyle = 'rgba(9,13,22,0.78)';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#fbbf24';
+    ctx.font = 'bold 24px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('⏸ EN PAUSE', canvas.width / 2, canvas.height / 2);
+  }
 }
 
 function formatTime(sec) {
@@ -165,7 +229,7 @@ function sweep() {
 }
 
 function holdSwap() {
-  if (!piece || over || !canHold) return;
+  if (!piece || over || paused || !canHold) return;
   canHold = false;
   AudioFX.playNote(4);
   const fresh = { matrix: SHAPES[piece.baseId].map(r => [...r]), color: piece.baseId, baseId: piece.baseId };
@@ -203,9 +267,9 @@ function spawn(resetHold = true) {
     SponsorsManager.triggerFlash();
   }
 }
-function move(dir) { if (!over) { pos.x += dir; if (collide(board, piece, pos)) pos.x -= dir; else AudioFX.playNote(2); draw(); } }
+function move(dir) { if (!over && !paused) { pos.x += dir; if (collide(board, piece, pos)) pos.x -= dir; else AudioFX.playNote(2); draw(); } }
 function rotate() {
-  if (over) return;
+  if (over || paused) return;
   const prev = piece.matrix, prevX = pos.x;
   piece.matrix = piece.matrix[0].map((_, i) => piece.matrix.map(r => r[i]).reverse());
   const kicks = [0, -1, 1, -2, 2];
@@ -228,7 +292,7 @@ function lockPiece() {
 }
 
 function drop(manual = false) {
-  if (over) return;
+  if (over || paused) return;
   pos.y++;
   if (collide(board, piece, pos)) {
     pos.y--;
@@ -242,7 +306,7 @@ function drop(manual = false) {
 }
 
 function hardDrop() {
-  if (over) return;
+  if (over || paused) return;
   let dist = 0;
   while (!collide(board, piece, { x: pos.x, y: pos.y + 1 })) { pos.y++; dist++; }
   score += dist * 2;
@@ -257,7 +321,7 @@ function hardDrop() {
 function startNew() {
   board = createMatrix(COLS, ROWS);
   score = 0; lines = 0; level = 1; combo = -1;
-  holdPiece = null; canHold = true; over = false;
+  holdPiece = null; canHold = true; over = false; paused = false; const pb = document.getElementById('tetPauseBtn'); if (pb) pb.textContent = '⏸ Pause';
   dropCounter = 0; lockTimer = 0; startTime = Date.now();
   particles = []; floatTexts = [];
   document.getElementById('tetScore').textContent = '0';
@@ -270,8 +334,22 @@ function startNew() {
   requestAnimationFrame(loop);
 }
 
-function loop(time = 0) {
+function togglePause() {
   if (over) return;
+  paused = !paused;
+  const btn = document.getElementById('tetPauseBtn');
+  if (btn) btn.textContent = paused ? '▶️ Reprendre' : '⏸ Pause';
+  if (!paused) {
+    startTime = Date.now() - Number(elapsed) * 1000;
+    lastTime = performance.now();
+    requestAnimationFrame(loop);
+  } else {
+    draw();
+  }
+}
+
+function loop(time = 0) {
+  if (over || paused) return;
   const dt = Math.max(0, time - lastTime);
   lastTime = time;
   elapsed = ((Date.now() - startTime) / 1000).toFixed(1);
@@ -328,9 +406,17 @@ document.addEventListener('keydown', e => {
   if (e.key === 'ArrowDown' || e.key === ' ') { e.preventDefault(); hardDrop(); }
 });
 
+document.getElementById('tetPauseBtn')?.addEventListener('click', togglePause);
+document.addEventListener('keydown', e => { if (e.key === 'p' || e.key === 'P') togglePause(); });
+
 document.getElementById('pseudoVal').textContent = pseudo;
 document.getElementById('pseudoBtn').addEventListener('click', () => {
-  const n = prompt('Entre ton pseudo :', pseudo);
+  if (!VIPManager.isVIP()) {
+    alert('👤 Pseudo fixé sur "Coureur".\nActive le Pass Mécène (don libre dès 5 CHF) pour personnaliser ton pseudo dans le Top 30 et sur le bandeau !');
+    document.getElementById('vipModal').style.display = 'flex';
+    return;
+  }
+  const n = prompt('Entre ton pseudo officiel :', pseudo);
   if (n && n.trim()) { pseudo = n.trim().slice(0, 16); localStorage.setItem('cm_pseudo', pseudo); document.getElementById('pseudoVal').textContent = pseudo; }
 });
 
@@ -343,9 +429,12 @@ document.getElementById('closeVipBtn').addEventListener('click', () => document.
 document.getElementById('simVipBtn').addEventListener('click', () => {
   const val = (document.getElementById('vipCodeInput')?.value || '').trim().toUpperCase();
   if (val === 'DEFI27') {
-    window.location.href = window.location.pathname + '?vip=1';
+    VIPManager.unlockVIP();
+    const n = prompt('🏅 Pass Mécène activé ! Entre ton pseudo officiel :', localStorage.getItem('cm_pseudo') || '');
+    if (n && n.trim()) localStorage.setItem('cm_pseudo', n.trim().slice(0, 16));
+    window.location.reload();
   } else {
-    alert('❌ Code Mécène invalide.\nEffectue ton don de 5 CHF via TWINT (AEMO) puis demande ton code secret pour débloquer le Pass Mécène !');
+    alert('❌ Code Mécène invalide.\nEffectue ton don de 5 CHF via TWINT ou PayPal puis saisis ton code secret !');
   }
 });
 document.getElementById('rulesBtn').addEventListener('click', () => document.getElementById('rulesModal').style.display = 'flex');
@@ -420,10 +509,13 @@ document.getElementById('jpgSecretLogo')?.addEventListener('click', () => {
     jpgTaps = 0;
     const c = prompt('🔐 Accès Créateur JPG :');
     if (c && c.trim() === '0906') {
-      const choice = confirm('Accès Créateur JPG validé !\n• OK = Activer le Mode Mécène / Bonus sur cet appareil\n• Annuler = Télécharger la liste des Mécènes (.txt)');
-      if (choice) {
-        window.location.href = window.location.pathname + '?vip=1';
-      } else {
+      const action = prompt('🔐 Accès Créateur JPG :\n1 = Activer le Pass Mécène\n2 = 🤖 Activer / Stopper IA Auto-Play (pose les blocs)\n3 = Télécharger la liste des Mécènes (.txt)', '2');
+      if (action === '1') {
+        VIPManager.unlockVIP();
+        window.location.reload();
+      } else if (action === '2') {
+        toggleAIAutoPlay();
+      } else if (action === '3') {
         const list = CloudSync.getCached().mecenes.map((m, i) => `${i + 1}. 🏅 ${m.pseudo} (${m.date || ''})`);
         const txt = 'LISTE OFFICIELLE DES MÉCÈNES — DÉFI 7 DISTRICTS\n\n' + (list.join('\n') || 'Aucun mécène enregistré.');
         const a = document.createElement('a');
