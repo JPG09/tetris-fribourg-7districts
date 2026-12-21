@@ -461,9 +461,8 @@ document.getElementById('closeVipBtn').addEventListener('click', () => document.
 document.getElementById('simVipBtn').addEventListener('click', () => {
   const val = (document.getElementById('vipCodeInput')?.value || '').trim().toUpperCase();
   if (val === 'DEFI27') {
-    VIPManager.unlockVIP();
-    const n = prompt('🏅 Pass Mécène activé ! Entre ton pseudo officiel :', localStorage.getItem('cm_pseudo') || '');
-    if (n && n.trim()) localStorage.setItem('cm_pseudo', n.trim().slice(0, 16));
+    const n = prompt('🏅 Pass Mécène activé ! Entre ton pseudo officiel :', '');
+    if (n && n.trim()) { const clean = n.trim().slice(0, 16); localStorage.setItem('cm_pseudo', clean); VIPManager.unlockVIP(clean); } else { alert('Un pseudo officiel est requis pour enregistrer le Pass Mécène.'); return; }
     window.location.reload();
   } else {
     alert('❌ Code Mécène invalide.\nEffectue ton don de 5 CHF via TWINT ou PayPal puis saisis ton code secret !');
@@ -543,8 +542,9 @@ document.getElementById('jpgSecretLogo')?.addEventListener('click', () => {
     if (c && c.trim() === '0906') {
       const action = prompt('🔐 Accès Créateur JPG :\n1 = Activer le Pass Mécène\n2 = 🤖 Activer / Stopper IA Auto-Play (pose les blocs)\n3 = Télécharger la liste des Mécènes (.txt)', '2');
       if (action === '1') {
-        VIPManager.unlockVIP();
-        window.location.reload();
+        VIPManager.unlockTempCreator();
+        document.getElementById('tetVipTag').textContent = '(Mode Créateur Temp ⚡)';
+        alert('🔓 Mode Bonus activé uniquement pour cette session (disparaîtra au rechargement).');
       } else if (action === '2') {
         toggleAIAutoPlay();
       } else if (action === '3') {
