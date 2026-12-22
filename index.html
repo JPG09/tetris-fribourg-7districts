@@ -56,27 +56,27 @@
     <!-- CONSOLE_PAD_START -->
     <div class="console-3d-shell">
       <div class="sens-bar">
-        <span>🎛️ Sensibilité : <b id="sensVal" style="color:#38bdf8">5</b>/10</span>
-        <input type="range" id="sensSlider" min="1" max="10" value="5">
+        <span>🎛️ Sensibilité : <b id="sensVal" style="color:#38bdf8">50</b>%</span>
+        <input type="range" id="sensSlider" min="10" max="100" step="10" value="50">
       </div>
 
       <div class="controls-3d-row">
+        <div class="mid-3d-col">
+          <button class="act pill-3d" id="tetPauseBtn" style="border:1.5px solid #fbbf24;color:#fbbf24;background:#090d16">⏸ Pause</button>
+          <button class="btn pill-3d" id="tetHoldBtn" style="background:linear-gradient(180deg,#8b5cf6,#6d28d9);border:1px solid #c4b5fd;color:#fff">📦 Réserve</button>
+        </div>
+
         <div class="dpad-3d-grid">
-          <div style="grid-column:2;grid-row:1;display:flex;align-items:center;justify-content:center;color:#475569;font-size:0.75rem">▲</div>
+          <div style="grid-column:2;grid-row:1;display:flex;align-items:center;justify-content:center;color:#475569;font-size:0.65rem">▲</div>
           <button class="btn pad-key-3d" id="tetLeftBtn" style="grid-column:1;grid-row:2">◀</button>
           <div class="dpad-core"></div>
           <button class="btn pad-key-3d" id="tetRightBtn" style="grid-column:3;grid-row:2">▶</button>
           <button class="btn pad-key-3d" id="tetDownBtn" style="grid-column:2;grid-row:3">▼</button>
         </div>
 
-        <div class="mid-3d-col">
-          <button class="act pill-3d" id="tetPauseBtn" style="border:1.5px solid #fbbf24;color:#fbbf24;background:#090d16">⏸ Pause</button>
-          <button class="btn pill-3d" id="tetHoldBtn" style="background:linear-gradient(180deg,#8b5cf6,#6d28d9);border:1px solid #c4b5fd;color:#fff">📦 Réserve</button>
-        </div>
-
-        <div style="display:flex;flex-direction:column;align-items:center;gap:5px;flex-shrink:0">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:3px;flex-shrink:0">
           <button class="btn rot-3d-btn" id="tetRotBtn">↻</button>
-          <span style="font-size:0.62rem;color:#94a3b8;font-weight:800;letter-spacing:1px">PIVOTER</span>
+          <span style="font-size:0.55rem;color:#94a3b8;font-weight:800;letter-spacing:0.8px">PIVOTER</span>
         </div>
       </div>
     </div>
