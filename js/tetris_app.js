@@ -400,21 +400,50 @@ function bindHold(id, fn, delay = 175, initialDelay = 230) {
   const el = document.getElementById(id);
   if (!el) return;
   let t = null, startTimeout = null;
-  const stop = () => { clearTimeout(startTimeout); clearInterval(t); t = null; startTimeout = null; };
+  const stop = () => {
+    el.classList.remove('is-down');
+    clearTimeout(startTimeout);
+    clearInterval(t);
+    t = null;
+    startTimeout = null;
+  };
   const start = (e) => {
     e.preventDefault();
+    el.classList.add('is-down');
+    if (navigator.vibrate) navigator.vibrate(8);
     fn();
     stop();
-    startTimeout = setTimeout(() => { t = setInterval(fn, delay); }, initialDelay);
+    el.classList.add('is-down');
+    const pct = Number(localStorage.getItem('tetris_pad_sens_pct')) || 50;
+    const factor = (110 - pct) / 60; // 10% -> 1.66x plus lent | 50% -> 1.0x | 100% -> 0.16x (ultra-rapide)
+    const dynInit = Math.max(40, Math.round(initialDelay * factor));
+    const dynDelay = Math.max(25, Math.round(delay * factor));
+    startTimeout = setTimeout(() => { t = setInterval(fn, dynDelay); }, dynInit);
   };
   el.addEventListener('pointerdown', start);
   el.addEventListener('pointerup', stop);
   el.addEventListener('pointerleave', stop);
   el.addEventListener('pointercancel', stop);
 }
-bindHold('tetLeftBtn', () => move(-1), 175, 240);
-bindHold('tetRightBtn', () => move(1), 175, 240);
-bindHold('tetDownBtn', () => drop(true), 105, 160);
+bindHold('tetLeftBtn', () => move(-1), 110, 180);
+bindHold('tetRightBtn', () => move(1), 110, 180);
+bindHold('tetDownBtn', () => drop(true), 70, 120);
+
+// Initialisation du curseur de sensibilité (10% à 100%)
+(() => {
+  const slider = document.getElementById('sensSlider');
+  const valSpan = document.getElementById('sensVal');
+  if (!slider || !valSpan) return;
+  let sens = Number(localStorage.getItem('tetris_pad_sens_pct')) || 50;
+  if (sens < 10 || sens > 100) sens = 50;
+  slider.value = sens;
+  valSpan.textContent = sens;
+  slider.addEventListener('input', (e) => {
+    sens = Number(e.target.value);
+    valSpan.textContent = sens;
+    localStorage.setItem('tetris_pad_sens_pct', sens);
+  });
+})();
 document.getElementById('tetRotBtn').addEventListener('click', rotate);
 document.getElementById('tetHoldBtn').addEventListener('click', holdSwap);
 document.getElementById('holdBox').addEventListener('click', holdSwap);
@@ -575,52 +604,3 @@ document.getElementById('jpgSecretLogo')?.addEventListener('click', () => {
 startNew();
 
 window.addEventListener('pageshow', e => { if (e.persisted) startNew(); });
-
-// === GESTION DE LA SENSIBILITÉ DE LA MANETTE 3D ===
-(() => {
-  const slider = document.getElementById("sensSlider");
-  const valSpan = document.getElementById("sensVal");
-  if (!slider || !valSpan) return;
-
-  let sens = Number(localStorage.getItem("tetris_pad_sens_pct")) || 50;
-  if (sens < 10 || sens > 100) sens = 50;
-  slider.value = sens;
-  valSpan.textContent = sens;
-
-  slider.addEventListener("input", (e) => {
-    sens = Number(e.target.value);
-    valSpan.textContent = sens;
-    localStorage.setItem("tetris_pad_sens_pct", sens);
-  });
-
-  // 10% = 260ms (doux), 100% = 40ms (rapide)
-  const getIntervalMs = () => Math.round(285 - sens * 2.45);
-
-  ["tetLeftBtn", "tetRightBtn", "tetDownBtn"].forEach((id) => {
-    const btn = document.getElementById(id);
-    if (!btn) return;
-    let holdTimer = null;
-    let repeatTimer = null;
-
-    const clearTimers = () => {
-      btn.classList.remove("is-down");
-      clearTimeout(holdTimer);
-      clearInterval(repeatTimer);
-    };
-
-    btn.addEventListener("pointerdown", () => {
-      btn.classList.add("is-down");
-      if (navigator.vibrate) navigator.vibrate(10);
-      const speed = getIntervalMs();
-      holdTimer = setTimeout(() => {
-        repeatTimer = setInterval(() => {
-          btn.click();
-        }, speed);
-      }, speed + 70);
-    });
-
-    btn.addEventListener("pointerup", clearTimers);
-    btn.addEventListener("pointerleave", clearTimers);
-    btn.addEventListener("pointercancel", clearTimers);
-  });
-})();
