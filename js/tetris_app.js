@@ -562,3 +562,51 @@ document.getElementById('jpgSecretLogo')?.addEventListener('click', () => {
 startNew();
 
 window.addEventListener('pageshow', e => { if (e.persisted) startNew(); });
+
+// === GESTION DE LA SENSIBILITÉ DE LA MANETTE 3D ===
+(() => {
+  const slider = document.getElementById('sensSlider');
+  const valSpan = document.getElementById('sensVal');
+  if (!slider || !valSpan) return;
+
+  let sens = Number(localStorage.getItem('tetris_pad_sens')) || 5;
+  slider.value = sens;
+  valSpan.textContent = sens;
+
+  slider.addEventListener('input', (e) => {
+    sens = Number(e.target.value);
+    valSpan.textContent = sens;
+    localStorage.setItem('tetris_pad_sens', sens);
+  });
+
+  // Délai de répétition en ms : sens 1 = 260ms (doux), sens 10 = 40ms (ultra-rapide)
+  const getIntervalMs = () => Math.round(285 - sens * 24.5);
+
+  ['tetLeftBtn', 'tetRightBtn', 'tetDownBtn'].forEach((id) => {
+    const btn = document.getElementById(id);
+    if (!btn) return;
+    let holdTimer = null;
+    let repeatTimer = null;
+
+    const clearTimers = () => {
+      btn.classList.remove('is-down');
+      clearTimeout(holdTimer);
+      clearInterval(repeatTimer);
+    };
+
+    btn.addEventListener('pointerdown', () => {
+      btn.classList.add('is-down');
+      if (navigator.vibrate) navigator.vibrate(10);
+      const speed = getIntervalMs();
+      holdTimer = setTimeout(() => {
+        repeatTimer = setInterval(() => {
+          btn.click();
+        }, speed);
+      }, speed + 70);
+    });
+
+    btn.addEventListener('pointerup', clearTimers);
+    btn.addEventListener('pointerleave', clearTimers);
+    btn.addEventListener('pointercancel', clearTimers);
+  });
+})();

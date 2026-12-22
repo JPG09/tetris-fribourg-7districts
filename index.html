@@ -54,26 +54,30 @@
     </div>
 
     <!-- CONSOLE_PAD_START -->
-    <div style="display:flex;align-items:center;justify-content:space-between;background:linear-gradient(145deg,#1e293b,#090d16);border:2px solid #475569;border-radius:36px;padding:12px 16px;margin-bottom:12px;box-shadow:inset 0 2px 8px rgba(255,255,255,0.12),0 8px 18px rgba(0,0,0,0.6);gap:10px;user-select:none">
-      <!-- Croix directionnelle D-Pad unifiée -->
-      <div style="position:relative;width:126px;height:108px;flex-shrink:0">
-        <div style="position:absolute;top:0;left:42px;width:42px;height:36px;background:#1e293b;border:1px solid #475569;border-bottom:none;border-radius:10px 10px 0 0;display:flex;align-items:center;justify-content:center;color:#64748b;font-size:0.7rem">▲</div>
-        <button class="btn" id="tetLeftBtn" style="position:absolute;top:36px;left:0;width:42px;height:42px;background:linear-gradient(180deg,#334155,#1e293b);border:1px solid #64748b;border-right:none;border-radius:10px 0 0 10px;padding:0;font-size:1.1rem;box-shadow:0 3px 0 #090d16">◀</button>
-        <div style="position:absolute;top:36px;left:42px;width:42px;height:42px;background:#1e293b;display:flex;align-items:center;justify-content:center"><div style="width:16px;height:16px;border-radius:50%;background:#0f172a;border:1px solid #334155"></div></div>
-        <button class="btn" id="tetRightBtn" style="position:absolute;top:36px;left:84px;width:42px;height:42px;background:linear-gradient(180deg,#334155,#1e293b);border:1px solid #64748b;border-left:none;border-radius:0 10px 10px 0;padding:0;font-size:1.1rem;box-shadow:0 3px 0 #090d16">▶</button>
-        <button class="btn" id="tetDownBtn" style="position:absolute;top:78px;left:42px;width:42px;height:36px;background:linear-gradient(180deg,#334155,#1e293b);border:1px solid #64748b;border-top:none;border-radius:0 0 10px 10px;padding:0;font-size:1rem;box-shadow:0 3px 0 #090d16">▼</button>
+    <div class="console-3d-shell">
+      <div class="sens-bar">
+        <span>🎛️ Sensibilité : <b id="sensVal" style="color:#38bdf8">5</b>/10</span>
+        <input type="range" id="sensSlider" min="1" max="10" value="5">
       </div>
 
-      <!-- Boutons centraux Pause & Réserve -->
-      <div style="display:flex;flex-direction:column;gap:8px;align-items:center">
-        <button class="act" id="tetPauseBtn" style="padding:7px 14px;border-radius:99px;font-size:0.75rem;font-weight:800;border:1.5px solid #fbbf24;color:#fbbf24;background:#090d16;box-shadow:0 3px 0 #000">⏸ Pause</button>
-        <button class="btn" id="tetHoldBtn" style="height:36px;padding:0 14px;border-radius:99px;background:linear-gradient(180deg,#8b5cf6,#6d28d9);border:1px solid #c4b5fd;font-size:0.78rem;font-weight:800;box-shadow:0 3px 0 #3b0764">📦 Réserve</button>
-      </div>
+      <div class="controls-3d-row">
+        <div class="dpad-3d-grid">
+          <div style="grid-column:2;grid-row:1;display:flex;align-items:center;justify-content:center;color:#475569;font-size:0.75rem">▲</div>
+          <button class="btn pad-key-3d" id="tetLeftBtn" style="grid-column:1;grid-row:2">◀</button>
+          <div class="dpad-core"></div>
+          <button class="btn pad-key-3d" id="tetRightBtn" style="grid-column:3;grid-row:2">▶</button>
+          <button class="btn pad-key-3d" id="tetDownBtn" style="grid-column:2;grid-row:3">▼</button>
+        </div>
 
-      <!-- Gros bouton Arcade Rotation -->
-      <div style="display:flex;flex-direction:column;align-items:center;gap:4px;flex-shrink:0">
-        <button class="btn" id="tetRotBtn" style="height:74px;width:74px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#ef4444,#b91c1c);border:3px solid #fca5a5;font-size:1.7rem;color:#fff;box-shadow:0 5px 0 #7f1d1d,0 8px 16px rgba(239,68,68,0.4)">↻</button>
-        <span style="font-size:0.62rem;color:#94a3b8;font-weight:800;letter-spacing:1px">PIVOTER</span>
+        <div class="mid-3d-col">
+          <button class="act pill-3d" id="tetPauseBtn" style="border:1.5px solid #fbbf24;color:#fbbf24;background:#090d16">⏸ Pause</button>
+          <button class="btn pill-3d" id="tetHoldBtn" style="background:linear-gradient(180deg,#8b5cf6,#6d28d9);border:1px solid #c4b5fd;color:#fff">📦 Réserve</button>
+        </div>
+
+        <div style="display:flex;flex-direction:column;align-items:center;gap:5px;flex-shrink:0">
+          <button class="btn rot-3d-btn" id="tetRotBtn">↻</button>
+          <span style="font-size:0.62rem;color:#94a3b8;font-weight:800;letter-spacing:1px">PIVOTER</span>
+        </div>
       </div>
     </div>
 
