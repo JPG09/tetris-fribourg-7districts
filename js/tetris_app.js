@@ -458,14 +458,27 @@ document.getElementById('payLinkBtn').href = VIPManager.getPaymentUrl();
 if (hasVIP) { vipBadge.innerHTML = `🏅 ${VIPManager.getOrCreateTicket()}`; vipBadge.style.background = 'rgba(245,158,11,0.2)'; }
 vipBadge.addEventListener('click', () => VIPManager.isVIP() ? alert('🏅 PASS MÉCÈNE ACTIF\nMerci pour ton soutien à AEMO & SEP Fribourg (Les Maillons) !') : document.getElementById('vipModal').style.display = 'flex');
 document.getElementById('closeVipBtn').addEventListener('click', () => document.getElementById('vipModal').style.display = 'none');
-document.getElementById('simVipBtn').addEventListener('click', () => {
+document.getElementById('simVipBtn').addEventListener('click', async () => {
+  const btn = document.getElementById('simVipBtn');
   const val = (document.getElementById('vipCodeInput')?.value || '').trim().toUpperCase();
-  if (val === 'DEFI27') {
-    const n = prompt('🏅 Pass Mécène activé ! Entre ton pseudo officiel :', '');
-    if (n && n.trim()) { const clean = n.trim().slice(0, 16); localStorage.setItem('cm_pseudo', clean); VIPManager.unlockVIP(clean); } else { alert('Un pseudo officiel est requis pour enregistrer le Pass Mécène.'); return; }
+  if (!val) { alert('Saisis ton Code Mécène personnel (ex: FR27-XXXX).'); return; }
+  const n = prompt('🏅 Entre ton pseudo officiel (affiché dans le Top 30 et le bandeau) :', '');
+  if (!n || !n.trim() || n.trim().toLowerCase() === 'coureur') {
+    alert('Un pseudo officiel personnalisé est requis pour activer ton Pass Mécène.');
+    return;
+  }
+  btn.disabled = true;
+  btn.textContent = '⏳...';
+  const res = await VIPManager.verifyAndUnlock(val, n.trim());
+  btn.disabled = false;
+  btn.textContent = '🔑 Activer';
+  if (res.ok) {
+    alert(`🏅 Pass Mécène activé !
+Ton code de suivi personnel : ${res.ticket}
+Merci pour ton soutien à AEMO & SEP Fribourg !`);
     window.location.reload();
   } else {
-    alert('❌ Code Mécène invalide.\nEffectue ton don de 5 CHF via TWINT ou PayPal puis saisis ton code secret !');
+    alert(`❌ ${res.error}`);
   }
 });
 document.getElementById('rulesBtn').addEventListener('click', () => document.getElementById('rulesModal').style.display = 'flex');
