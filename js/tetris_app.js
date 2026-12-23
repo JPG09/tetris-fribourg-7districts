@@ -1,3 +1,10 @@
+import { SecurityVault } from "./security.js";
+import { AudioFX } from "./audio.js";
+import { VIPManager } from "./vip.js?v=7";
+import { DistrictsManager } from "./districts.js";
+import { SponsorsManager } from "./sponsors.js";
+import { CloudSync } from "./cloud.js";
+
 function evalBoardState(sim, cleared) {
   const heights = Array(COLS).fill(0);
   let aggHeight = 0, holes = 0, bumpiness = 0, maxH = 0;
@@ -81,10 +88,6 @@ function toggleAIAutoPlay() {
   }
 }
 
-import { AudioFX } from './audio.js';
-import { VIPManager } from './vip.js?v=6';
-import { SponsorsManager } from './sponsors.js';
-import { CloudSync } from './cloud.js';
 
 const COLS = 10, ROWS = 18, SIZE = 24;
 const COLORS = [null, '#ef4444', '#3b82f6', '#10b981', '#f59e0b', '#a855f7', '#06b6d4', '#ec4899', '#facc15'];
