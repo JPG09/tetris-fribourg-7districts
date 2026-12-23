@@ -571,7 +571,7 @@ function updateCountdown() {
 }
 updateCountdown();
 setInterval(updateCountdown, 60000);
-const mmLink = document.getElementById('switchMastermindLink'); if (mmLink) { const u = 'https://github.io; mmLink.href = VIPManager.buildSyncUrl(u); mmLink.addEventListener('click', () => { mmLink.href = VIPManager.buildSyncUrl(u); }); }
+const mmLink = document.getElementById("switchMastermindLink"); if (mmLink) { const u = "https://github.io"; mmLink.href = VIPManager.buildSyncUrl(u); mmLink.addEventListener("click", () => { mmLink.href = VIPManager.buildSyncUrl(u); }); }
 if (mmLink) mmLink.href = 'https://jpg09.' + 'github.io/defi-fribourg-7districts/';
 
 let jpgTaps = 0, jpgTimer = null;
