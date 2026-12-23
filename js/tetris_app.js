@@ -82,7 +82,7 @@ function toggleAIAutoPlay() {
 }
 
 import { AudioFX } from './audio.js';
-import { VIPManager } from './vip.js?v=5';
+import { VIPManager } from './vip.js?v=6';
 import { SponsorsManager } from './sponsors.js';
 import { CloudSync } from './cloud.js';
 
