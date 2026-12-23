@@ -287,7 +287,7 @@ function spawn(resetHold = true) {
     b.innerHTML = `🏁 FIN DE PARTIE — <b>${score} pts</b> (${lines} lignes • ${formatTime(elapsed)})`;
     if (score > 0) {
       const now = new Date();
-      const entry = { date: now.toLocaleDateString('fr-CH'), time: now.toLocaleTimeString('fr-CH', { hour: '2-digit', minute: '2-digit' }), pseudo, mode: `Tetris (${score}pts)`, tries: lines, sec: elapsed };
+      const entry = { date: now.toLocaleDateString('fr-CH'), time: now.toLocaleTimeString('fr-CH', { hour: '2-digit', minute: '2-digit' }), pseudo, mode: `Defi_Bloc (${score}pts)`, tries: lines, sec: elapsed };
       const loc = JSON.parse(localStorage.getItem('tet_scores') || '[]'); loc.push(entry); localStorage.setItem('tet_scores', JSON.stringify(loc));
       CloudSync.pushScore(entry);
     }
@@ -515,7 +515,7 @@ document.getElementById('closeRulesBtn').addEventListener('click', () => documen
 
 document.getElementById('waBtn').addEventListener('click', () => {
   const url = `${window.location.origin}${window.location.pathname}`;
-  const text = `🧱 DÉFI BLOCS 7 DISTRICTS FRIBOURG (180 km)\n👤 ${pseudo} : ${score} pts (${lines} lignes en ${formatTime(elapsed)}) !\nPeux-tu battre mon score ? 👇\n${url}`;
+  const text = `🧱 DEFI_BLOC 7 DISTRICTS FRIBOURG (180 km)\n👤 ${pseudo} : ${score} pts (${lines} lignes en ${formatTime(elapsed)}) !\nPeux-tu battre mon score ? 👇\n${url}`;
   if (navigator.clipboard) navigator.clipboard.writeText(text).catch(() => {});
   const waBase = 'https://api.' + 'whatsapp.com' + '/send?text=';
   window.open(waBase + encodeURIComponent(text), '_blank');
@@ -527,7 +527,7 @@ document.getElementById('instaBtn').addEventListener('click', () => {
   cx.fillStyle = '#111827'; cx.beginPath(); cx.roundRect(80, 200, 920, 1480, 48); cx.fill();
   cx.strokeStyle = '#38bdf8'; cx.lineWidth = 4; cx.stroke();
   cx.fillStyle = '#f8fafc'; cx.font = 'bold 54px sans-serif'; cx.textAlign = 'center';
-  cx.fillText('🧱 DÉFI BLOCS 7 DISTRICTS', 540, 320);
+  cx.fillText('🧱 DEFI_BLOC 7 DISTRICTS', 540, 320);
   cx.fillStyle = '#fbbf24'; cx.font = 'bold 42px sans-serif'; cx.fillText(`👤 ${pseudo}`, 540, 410);
   cx.fillStyle = '#4ade80'; cx.font = 'bold 84px sans-serif'; cx.fillText(`${score} PTS`, 540, 560);
   cx.fillStyle = '#38bdf8'; cx.font = 'bold 38px sans-serif'; cx.fillText(`${lines} lignes • ${formatTime(elapsed)}`, 540, 640);
@@ -544,12 +544,12 @@ document.getElementById('copyStoryLinkBtn').addEventListener('click', () => { co
 document.getElementById('closeStoryModalBtn').addEventListener('click', () => document.getElementById('storyModal').style.display = 'none');
 
 document.getElementById('txtBtn').addEventListener('click', () => {
-  const cloud = CloudSync.getCached().scores.filter(r => String(r.mode).startsWith('Tetris'));
+  const cloud = CloudSync.getCached().scores.filter(r => (String(r.mode).startsWith('Defi_Bloc') || String(r.mode).startsWith('Tetris')));
   const local = JSON.parse(localStorage.getItem('tet_scores') || '[]');
   const all = cloud.length ? cloud : local;
   const top = [...all].sort((a, b) => (parseInt(String(b.mode).replace(/\D/g, '')) || 0) - (parseInt(String(a.mode).replace(/\D/g, '')) || 0)).slice(0, 30);
   const rows = top.map((r, i) => `<tr><td><b>#${i+1}</b></td><td style="color:#16a34a"><b>${r.mode}</b></td><td>${r.tries} ${Number(r.tries) > 1 ? 'lignes' : 'ligne'}</td><td><b>${r.pseudo}</b></td><td>${String(r.date).includes('T') ? new Date(r.date).toLocaleDateString('fr-CH') : r.date}</td></tr>`).join('');
-  const doc = `<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Top 30 Défi Blocs</title><style>body{font-family:sans-serif;background:#0f172a;color:#f8fafc;padding:24px;font-size:20px}table{width:100%;border-collapse:collapse;background:#1e293b}th,td{padding:14px;border-bottom:1px solid #334155;text-align:left}th{background:#0284c7}</style></head><body><h1>🏆 TOP 30 — DÉFI BLOCS 7 DISTRICTS</h1><table><thead><tr><th>Rang</th><th>Score</th><th>Lignes</th><th>Pseudo</th><th>Date</th></tr></thead><tbody>${rows || '<tr><td colspan="5">Joue une partie pour apparaître dans le Top 30 !</td></tr>'}</tbody></table></body></html>`;
+  const doc = `<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Top 30 Defi_Bloc</title><style>body{font-family:sans-serif;background:#0f172a;color:#f8fafc;padding:24px;font-size:20px}table{width:100%;border-collapse:collapse;background:#1e293b}th,td{padding:14px;border-bottom:1px solid #334155;text-align:left}th{background:#0284c7}</style></head><body><h1>🏆 TOP 30 — DEFI_BLOC 7 DISTRICTS</h1><table><thead><tr><th>Rang</th><th>Score</th><th>Lignes</th><th>Pseudo</th><th>Date</th></tr></thead><tbody>${rows || '<tr><td colspan="5">Joue une partie pour apparaître dans le Top 30 !</td></tr>'}</tbody></table></body></html>`;
   window.open(URL.createObjectURL(new Blob([doc], { type: 'text/html;charset=utf-8' })), '_blank');
 });
 
@@ -571,7 +571,7 @@ function updateCountdown() {
 }
 updateCountdown();
 setInterval(updateCountdown, 60000);
-const mmLink = document.getElementById('switchMastermindLink');
+const mmLink = document.getElementById('switchMastermindLink'); if (mmLink) { const u = 'https://github.io; mmLink.href = VIPManager.buildSyncUrl(u); mmLink.addEventListener('click', () => { mmLink.href = VIPManager.buildSyncUrl(u); }); }
 if (mmLink) mmLink.href = 'https://jpg09.' + 'github.io/defi-fribourg-7districts/';
 
 let jpgTaps = 0, jpgTimer = null;
