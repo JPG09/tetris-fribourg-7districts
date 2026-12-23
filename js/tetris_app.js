@@ -1,10 +1,3 @@
-import { SecurityVault } from "./security.js";
-import { AudioFX } from "./audio.js";
-import { VIPManager } from "./vip.js?v=7";
-import { DistrictsManager } from "./districts.js";
-import { SponsorsManager } from "./sponsors.js";
-import { CloudSync } from "./cloud.js";
-
 function evalBoardState(sim, cleared) {
   const heights = Array(COLS).fill(0);
   let aggHeight = 0, holes = 0, bumpiness = 0, maxH = 0;
@@ -88,6 +81,10 @@ function toggleAIAutoPlay() {
   }
 }
 
+import { AudioFX } from './audio.js';
+import { VIPManager } from './vip.js?v=8';
+import { SponsorsManager } from './sponsors.js';
+import { CloudSync } from './cloud.js';
 
 const COLS = 10, ROWS = 18, SIZE = 24;
 const COLORS = [null, '#ef4444', '#3b82f6', '#10b981', '#f59e0b', '#a855f7', '#06b6d4', '#ec4899', '#facc15'];
@@ -403,50 +400,21 @@ function bindHold(id, fn, delay = 175, initialDelay = 230) {
   const el = document.getElementById(id);
   if (!el) return;
   let t = null, startTimeout = null;
-  const stop = () => {
-    el.classList.remove('is-down');
-    clearTimeout(startTimeout);
-    clearInterval(t);
-    t = null;
-    startTimeout = null;
-  };
+  const stop = () => { clearTimeout(startTimeout); clearInterval(t); t = null; startTimeout = null; };
   const start = (e) => {
     e.preventDefault();
-    el.classList.add('is-down');
-    if (navigator.vibrate) navigator.vibrate(8);
     fn();
     stop();
-    el.classList.add('is-down');
-    const pct = Number(localStorage.getItem('tetris_pad_sens_pct')) || 50;
-    const factor = (110 - pct) / 60; // 10% -> 1.66x plus lent | 50% -> 1.0x | 100% -> 0.16x (ultra-rapide)
-    const dynInit = Math.max(40, Math.round(initialDelay * factor));
-    const dynDelay = Math.max(25, Math.round(delay * factor));
-    startTimeout = setTimeout(() => { t = setInterval(fn, dynDelay); }, dynInit);
+    startTimeout = setTimeout(() => { t = setInterval(fn, delay); }, initialDelay);
   };
   el.addEventListener('pointerdown', start);
   el.addEventListener('pointerup', stop);
   el.addEventListener('pointerleave', stop);
   el.addEventListener('pointercancel', stop);
 }
-bindHold('tetLeftBtn', () => move(-1), 110, 180);
-bindHold('tetRightBtn', () => move(1), 110, 180);
-bindHold('tetDownBtn', () => drop(true), 70, 120);
-
-// Initialisation du curseur de sensibilité (10% à 100%)
-(() => {
-  const slider = document.getElementById('sensSlider');
-  const valSpan = document.getElementById('sensVal');
-  if (!slider || !valSpan) return;
-  let sens = Number(localStorage.getItem('tetris_pad_sens_pct')) || 50;
-  if (sens < 10 || sens > 100) sens = 50;
-  slider.value = sens;
-  valSpan.textContent = sens;
-  slider.addEventListener('input', (e) => {
-    sens = Number(e.target.value);
-    valSpan.textContent = sens;
-    localStorage.setItem('tetris_pad_sens_pct', sens);
-  });
-})();
+bindHold('tetLeftBtn', () => move(-1), 175, 240);
+bindHold('tetRightBtn', () => move(1), 175, 240);
+bindHold('tetDownBtn', () => drop(true), 105, 160);
 document.getElementById('tetRotBtn').addEventListener('click', rotate);
 document.getElementById('tetHoldBtn').addEventListener('click', holdSwap);
 document.getElementById('holdBox').addEventListener('click', holdSwap);
@@ -518,7 +486,7 @@ document.getElementById('closeRulesBtn').addEventListener('click', () => documen
 
 document.getElementById('waBtn').addEventListener('click', () => {
   const url = `${window.location.origin}${window.location.pathname}`;
-  const text = `🧱 DEFI_BLOC 7 DISTRICTS FRIBOURG (180 km)\n👤 ${pseudo} : ${score} pts (${lines} lignes en ${formatTime(elapsed)}) !\nPeux-tu battre mon score ? 👇\n${url}`;
+  const text = `🧱 DÉFI BLOCS 7 DISTRICTS FRIBOURG (180 km)\n👤 ${pseudo} : ${score} pts (${lines} lignes en ${formatTime(elapsed)}) !\nPeux-tu battre mon score ? 👇\n${url}`;
   if (navigator.clipboard) navigator.clipboard.writeText(text).catch(() => {});
   const waBase = 'https://api.' + 'whatsapp.com' + '/send?text=';
   window.open(waBase + encodeURIComponent(text), '_blank');
@@ -530,7 +498,7 @@ document.getElementById('instaBtn').addEventListener('click', () => {
   cx.fillStyle = '#111827'; cx.beginPath(); cx.roundRect(80, 200, 920, 1480, 48); cx.fill();
   cx.strokeStyle = '#38bdf8'; cx.lineWidth = 4; cx.stroke();
   cx.fillStyle = '#f8fafc'; cx.font = 'bold 54px sans-serif'; cx.textAlign = 'center';
-  cx.fillText('🧱 DEFI_BLOC 7 DISTRICTS', 540, 320);
+  cx.fillText('🧱 DÉFI BLOCS 7 DISTRICTS', 540, 320);
   cx.fillStyle = '#fbbf24'; cx.font = 'bold 42px sans-serif'; cx.fillText(`👤 ${pseudo}`, 540, 410);
   cx.fillStyle = '#4ade80'; cx.font = 'bold 84px sans-serif'; cx.fillText(`${score} PTS`, 540, 560);
   cx.fillStyle = '#38bdf8'; cx.font = 'bold 38px sans-serif'; cx.fillText(`${lines} lignes • ${formatTime(elapsed)}`, 540, 640);
@@ -547,12 +515,12 @@ document.getElementById('copyStoryLinkBtn').addEventListener('click', () => { co
 document.getElementById('closeStoryModalBtn').addEventListener('click', () => document.getElementById('storyModal').style.display = 'none');
 
 document.getElementById('txtBtn').addEventListener('click', () => {
-  const cloud = CloudSync.getCached().scores.filter(r => (String(r.mode).startsWith('Defi_Bloc') || String(r.mode).startsWith('Tetris')));
+  const cloud = CloudSync.getCached().scores.filter(r => String(r.mode).startsWith('Defi_Bloc'));
   const local = JSON.parse(localStorage.getItem('tet_scores') || '[]');
   const all = cloud.length ? cloud : local;
   const top = [...all].sort((a, b) => (parseInt(String(b.mode).replace(/\D/g, '')) || 0) - (parseInt(String(a.mode).replace(/\D/g, '')) || 0)).slice(0, 30);
   const rows = top.map((r, i) => `<tr><td><b>#${i+1}</b></td><td style="color:#16a34a"><b>${r.mode}</b></td><td>${r.tries} ${Number(r.tries) > 1 ? 'lignes' : 'ligne'}</td><td><b>${r.pseudo}</b></td><td>${String(r.date).includes('T') ? new Date(r.date).toLocaleDateString('fr-CH') : r.date}</td></tr>`).join('');
-  const doc = `<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Top 30 Defi_Bloc</title><style>body{font-family:sans-serif;background:#0f172a;color:#f8fafc;padding:24px;font-size:20px}table{width:100%;border-collapse:collapse;background:#1e293b}th,td{padding:14px;border-bottom:1px solid #334155;text-align:left}th{background:#0284c7}</style></head><body><h1>🏆 TOP 30 — DEFI_BLOC 7 DISTRICTS</h1><table><thead><tr><th>Rang</th><th>Score</th><th>Lignes</th><th>Pseudo</th><th>Date</th></tr></thead><tbody>${rows || '<tr><td colspan="5">Joue une partie pour apparaître dans le Top 30 !</td></tr>'}</tbody></table></body></html>`;
+  const doc = `<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Top 30 Defi_Bloc</title><style>body{font-family:sans-serif;background:#0f172a;color:#f8fafc;padding:24px;font-size:20px}table{width:100%;border-collapse:collapse;background:#1e293b}th,td{padding:14px;border-bottom:1px solid #334155;text-align:left}th{background:#0284c7}</style></head><body><h1>🏆 TOP 30 — DÉFI BLOCS 7 DISTRICTS</h1><table><thead><tr><th>Rang</th><th>Score</th><th>Lignes</th><th>Pseudo</th><th>Date</th></tr></thead><tbody>${rows || '<tr><td colspan="5">Joue une partie pour apparaître dans le Top 30 !</td></tr>'}</tbody></table></body></html>`;
   window.open(URL.createObjectURL(new Blob([doc], { type: 'text/html;charset=utf-8' })), '_blank');
 });
 
@@ -574,7 +542,7 @@ function updateCountdown() {
 }
 updateCountdown();
 setInterval(updateCountdown, 60000);
-const mmLink = document.getElementById("switchMastermindLink"); if (mmLink) { const u = "https://jpg09.github.io/defi-fribourg-7districts/"; mmLink.href = VIPManager.buildSyncUrl(u); mmLink.addEventListener("click", () => { mmLink.href = VIPManager.buildSyncUrl(u); }); }
+const mmLink = document.getElementById('switchMastermindLink');
 if (mmLink) mmLink.href = 'https://jpg09.' + 'github.io/defi-fribourg-7districts/';
 
 let jpgTaps = 0, jpgTimer = null;
@@ -607,3 +575,52 @@ document.getElementById('jpgSecretLogo')?.addEventListener('click', () => {
 startNew();
 
 window.addEventListener('pageshow', e => { if (e.persisted) startNew(); });
+
+// === GESTION DE LA SENSIBILITÉ DE LA MANETTE 3D ===
+(() => {
+  const slider = document.getElementById("sensSlider");
+  const valSpan = document.getElementById("sensVal");
+  if (!slider || !valSpan) return;
+
+  let sens = Number(localStorage.getItem("tetris_pad_sens_pct")) || 50;
+  if (sens < 10 || sens > 100) sens = 50;
+  slider.value = sens;
+  valSpan.textContent = sens;
+
+  slider.addEventListener("input", (e) => {
+    sens = Number(e.target.value);
+    valSpan.textContent = sens;
+    localStorage.setItem("tetris_pad_sens_pct", sens);
+  });
+
+  // 10% = 260ms (doux), 100% = 40ms (rapide)
+  const getIntervalMs = () => Math.round(285 - sens * 2.45);
+
+  ["tetLeftBtn", "tetRightBtn", "tetDownBtn"].forEach((id) => {
+    const btn = document.getElementById(id);
+    if (!btn) return;
+    let holdTimer = null;
+    let repeatTimer = null;
+
+    const clearTimers = () => {
+      btn.classList.remove("is-down");
+      clearTimeout(holdTimer);
+      clearInterval(repeatTimer);
+    };
+
+    btn.addEventListener("pointerdown", () => {
+      btn.classList.add("is-down");
+      if (navigator.vibrate) navigator.vibrate(10);
+      const speed = getIntervalMs();
+      holdTimer = setTimeout(() => {
+        repeatTimer = setInterval(() => {
+          btn.click();
+        }, speed);
+      }, speed + 70);
+    });
+
+    btn.addEventListener("pointerup", clearTimers);
+    btn.addEventListener("pointerleave", clearTimers);
+    btn.addEventListener("pointercancel", clearTimers);
+  });
+})();
