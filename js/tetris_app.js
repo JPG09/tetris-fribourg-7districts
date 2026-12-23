@@ -543,7 +543,7 @@ function updateCountdown() {
 updateCountdown();
 setInterval(updateCountdown, 60000);
 const mmLink = document.getElementById('switchMastermindLink');
-if (mmLink) mmLink.href = 'https://jpg09.' + 'github.io/defi-fribourg-7districts/';
+if (mmLink) mmLink.href = VIPManager.buildSyncUrl('https://jpg09.' + 'github.io/defi-fribourg-7districts/');
 
 let jpgTaps = 0, jpgTimer = null;
 document.getElementById('jpgSecretLogo')?.addEventListener('click', () => {
