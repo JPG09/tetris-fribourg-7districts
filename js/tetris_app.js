@@ -370,7 +370,7 @@ function startNew() {
   document.getElementById('tetVipTag').textContent = VIPManager.isVIP() ? '(Bonus ×1.5 + ⚡ 🏅)' : '';
   spawn();
   lastTime = performance.now();
-  requestAnimationFrame(loop);
+  rafId = requestAnimationFrame(loop);
 }
 
 function togglePause() {
@@ -381,7 +381,7 @@ function togglePause() {
   if (!paused) {
     startTime = Date.now() - Number(elapsed) * 1000;
     lastTime = performance.now();
-    requestAnimationFrame(loop);
+    rafId = requestAnimationFrame(loop);
   } else {
     draw();
   }
@@ -405,7 +405,7 @@ function loop(time = 0) {
     lockTimer = 0;
   }
   draw();
-  requestAnimationFrame(loop);
+  rafId = requestAnimationFrame(loop);
 }
 
 function bindHold(id, fn, delay = 175, initialDelay = 230) {
@@ -587,52 +587,3 @@ document.getElementById('jpgSecretLogo')?.addEventListener('click', () => {
 startNew();
 
 window.addEventListener('pageshow', e => { if (e.persisted) startNew(); });
-
-// === GESTION DE LA SENSIBILITÉ DE LA MANETTE 3D ===
-(() => {
-  const slider = document.getElementById("sensSlider");
-  const valSpan = document.getElementById("sensVal");
-  if (!slider || !valSpan) return;
-
-  let sens = Number(localStorage.getItem("tetris_pad_sens_pct")) || 50;
-  if (sens < 10 || sens > 100) sens = 50;
-  slider.value = sens;
-  valSpan.textContent = sens;
-
-  slider.addEventListener("input", (e) => {
-    sens = Number(e.target.value);
-    valSpan.textContent = sens;
-    localStorage.setItem("tetris_pad_sens_pct", sens);
-  });
-
-  // 10% = 260ms (doux), 100% = 40ms (rapide)
-  const getIntervalMs = () => Math.round(285 - sens * 2.45);
-
-  ["tetLeftBtn", "tetRightBtn", "tetDownBtn"].forEach((id) => {
-    const btn = document.getElementById(id);
-    if (!btn) return;
-    let holdTimer = null;
-    let repeatTimer = null;
-
-    const clearTimers = () => {
-      btn.classList.remove("is-down");
-      clearTimeout(holdTimer);
-      clearInterval(repeatTimer);
-    };
-
-    btn.addEventListener("pointerdown", () => {
-      btn.classList.add("is-down");
-      if (navigator.vibrate) navigator.vibrate(10);
-      const speed = getIntervalMs();
-      holdTimer = setTimeout(() => {
-        repeatTimer = setInterval(() => {
-          btn.click();
-        }, speed);
-      }, speed + 70);
-    });
-
-    btn.addEventListener("pointerup", clearTimers);
-    btn.addEventListener("pointerleave", clearTimers);
-    btn.addEventListener("pointercancel", clearTimers);
-  });
-})();
