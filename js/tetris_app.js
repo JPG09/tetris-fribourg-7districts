@@ -82,7 +82,7 @@ function toggleAIAutoPlay() {
 }
 
 import { AudioFX } from './audio.js';
-import { VIPManager } from './vip.js?v=14';
+import { VIPManager } from './vip.js?v=15';
 import { SponsorsManager } from './sponsors.js';
 import { CloudSync } from './cloud.js';
 
@@ -290,6 +290,18 @@ function spawn(resetHold = true) {
       const entry = { date: now.toLocaleDateString('fr-CH'), time: now.toLocaleTimeString('fr-CH', { hour: '2-digit', minute: '2-digit' }), pseudo, mode: `Defi_Bloc (${score}pts)`, tries: lines, sec: elapsed };
       const loc = JSON.parse(localStorage.getItem('tet_scores') || '[]'); loc.push(entry); localStorage.setItem('tet_scores', JSON.stringify(loc));
       CloudSync.pushScore(entry);
+      try {
+        const cache = JSON.parse(localStorage.getItem("cm_cloud_cache") || "{}");
+        const allTet = [...(cache.scores || []), ...loc]
+          .filter(r => String(r.mode || "").startsWith("Defi_Bloc") || String(r.mode || "").startsWith("Tetris"))
+          .map(r => { try { return Number(String(r.mode).split("(")[1].split("pts")[0]) || 0; } catch { return 0; } })
+          .sort((a, b) => b - a);
+        const secondBest = allTet[1] || 0;
+        if (score > secondBest) {
+          AudioFX.playTop2();
+          b.innerHTML = `🏆 NOUVEAU TOP 2 ! — <b>${score} pts</b> (${lines} lignes)`;
+        }
+      } catch {}
     }
     SponsorsManager.triggerFlash();
   }
@@ -443,7 +455,7 @@ document.addEventListener('keydown', e => { if (e.key === 'p' || e.key === 'P') 
 
 document.getElementById('pseudoVal').textContent = pseudo;
 document.getElementById('pseudoBtn').addEventListener('click', () => {
-  if (!VIPManager.isVIP()) {
+  if (!VIPManager.isVIP() && !VIPManager.getOwnerPseudo()) {
     alert('👤 Pseudo fixé sur "Coureur".\nActive le Pass Mécène (don libre dès 5 CHF) pour personnaliser ton pseudo dans le Top 30 et sur le bandeau !');
     document.getElementById('vipModal').style.display = 'flex';
     return;
