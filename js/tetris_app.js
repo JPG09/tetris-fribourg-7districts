@@ -1,3 +1,4 @@
+import { initGamepad } from "./gamepad.js";
 function evalBoardState(sim, cleared) {
   const heights = Array(COLS).fill(0);
   let aggHeight = 0, holes = 0, bumpiness = 0, maxH = 0;
@@ -587,3 +588,13 @@ document.getElementById('jpgSecretLogo')?.addEventListener('click', () => {
 startNew();
 
 window.addEventListener('pageshow', e => { if (e.persisted) startNew(); });
+
+initGamepad({
+  left: () => move(-1),
+  right: () => move(1),
+  down: () => drop(),
+  up: () => rotate(),
+  actionA: () => rotate(),
+  actionB: () => hardDrop(),
+  start: () => togglePause()
+});
