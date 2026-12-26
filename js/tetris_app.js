@@ -530,7 +530,7 @@ document.getElementById('copyStoryLinkBtn').addEventListener('click', () => { co
 document.getElementById('closeStoryModalBtn').addEventListener('click', () => document.getElementById('storyModal').style.display = 'none');
 
 document.getElementById('txtBtn').addEventListener('click', () => {
-  const cloud = CloudSync.getCached().scores.filter(r => String(r.mode).startsWith('Defi_Bloc'));
+  const cloud = CloudSync.getCached().scores.filter(r => /^(Defi_Bloc|Tetris)/.test(String(r.mode || "")));
   const local = JSON.parse(localStorage.getItem('tet_scores') || '[]');
   const all = cloud.length ? cloud : local;
   const top = [...all].sort((a, b) => (parseInt(String(b.mode).replace(/\D/g, '')) || 0) - (parseInt(String(a.mode).replace(/\D/g, '')) || 0)).slice(0, 30);
