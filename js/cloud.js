@@ -7,10 +7,10 @@ export const CloudSync = (() => {
       const res = await fetch(URL);
       if (res.ok) {
         cache = await res.json();
-        localStorage.setItem('cm_cloud_cache', JSON.stringify(cache));
+        localStorage.setItem('tet_cloud_cache', JSON.stringify(cache));
       }
     } catch {
-      const saved = localStorage.getItem('cm_cloud_cache');
+      const saved = localStorage.getItem('tet_cloud_cache');
       if (saved) cache = JSON.parse(saved);
     }
     return cache;
@@ -42,7 +42,7 @@ export const CloudSync = (() => {
 
   function getCached() {
     if (!cache.scores.length && !cache.mecenes.length) {
-      const saved = localStorage.getItem('cm_cloud_cache');
+      const saved = localStorage.getItem('tet_cloud_cache');
       if (saved) cache = JSON.parse(saved);
     }
     return cache;
