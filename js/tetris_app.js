@@ -388,6 +388,8 @@ function togglePause() {
   }
 }
 
+let rafId = null;
+
 function loop(time = 0) {
   if (over || paused) return;
   const dt = Math.max(0, time - lastTime);
